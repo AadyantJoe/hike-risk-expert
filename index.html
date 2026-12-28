@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Экспертная система оценки рисков в походах по Уралу</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 28" width="44" height="30" aria-hidden="true"><path d="M2 26 L14 8 L20 16 L27 4 L38 26 Z" fill="#2f5d50"/><path d="M27 4 L31 11 L28 10 L25 12 Z" fill="#fff"/><path d="M2 26 Q12 21 20 24 T38 23 L38 26 Z" fill="#4a90a4"/></svg>
+    <div><h1 data-i="title"></h1><p data-i="subtitle"></p></div>
+  </div>
+  <div class="lang">
+    <button data-lang="ru">RU</button><button data-lang="zh">中文</button><button data-lang="en">EN</button>
+  </div>
+</header>
+<nav>
+  <button class="tab active" data-tab="input" data-i="tab_input"></button>
+  <button class="tab" data-tab="result" data-i="tab_result"></button>
+  <button class="tab" data-tab="explain" data-i="tab_explain"></button>
+  <button class="tab" data-tab="backward" data-i="tab_backward"></button>
+  <button class="tab" data-tab="kb" data-i="tab_kb"></button>
+  <button class="tab" data-tab="check" data-i="tab_check"></button>
+</nav>
+<main>
+  <section id="input" class="panel active">
+    <div class="presets"><span data-i="presets"></span>
+      <button data-preset="0" data-i="preset0"></button><button data-preset="1" data-i="preset1"></button><button data-preset="2" data-i="preset2"></button>
+    </div>
+    <form id="form">
+      <fieldset><legend data-i="g_route"></legend>
+        <label><span data-i="f_type"></span><select name="type"><option value="foot" data-i="o_foot"></option><option value="water" data-i="o_water"></option><option value="combo" data-i="o_combo"></option></select></label>
+        <label class="wateronly"><span data-i="f_river"></span><select name="river"><option value="chusovaya" data-i="o_chus"></option><option value="serga" data-i="o_serga"></option><option value="iset" data-i="o_iset"></option><option value="none" data-i="o_other"></option></select></label>
+        <label class="wateronly"><span data-i="f_level"></span><select name="level"><option value="normal" data-i="o_norm"></option><option value="high" data-i="o_high"></option><option value="low" data-i="o_low"></option></select></label>
+        <label><span data-i="f_terrain"></span><select name="terrain"><option value="flat" data-i="o_flat"></option><option value="hills" data-i="o_hills"></option><option value="mountain" data-i="o_mount"></option></select></label>
+        <label><span data-i="f_days"></span><input type="number" name="days" min="1" max="30" value="2"></label>
+        <label><span data-i="f_remote"></span><input type="number" name="remote" min="0" max="200" value="15"></label>
+        <label class="chk"><input type="checkbox" name="signal" checked><span data-i="f_signal"></span></label>
+      </fieldset>
+      <fieldset><legend data-i="g_weather"></legend>
+        <label><span data-i="f_season"></span><select name="season"><option value="spring" data-i="o_spring"></option><option value="summer" data-i="o_summer" selected></option><option value="autumn" data-i="o_autumn"></option><option value="winter" data-i="o_winter"></option></select></label>
+        <label><span data-i="f_temp"></span><input type="range" name="temp" min="-30" max="38" value="20"><output data-for="temp"></output></label>
+        <label class="wateronly"><span data-i="f_watertemp"></span><input type="range" name="watertemp" min="0" max="26" value="17"><output data-for="watertemp"></output></label>
+        <label><span data-i="f_wind"></span><input type="range" name="wind" min="0" max="25" value="4"><output data-for="wind"></output></label>
+        <label><span data-i="f_rain"></span><input type="range" name="rain" min="0" max="40" value="0"><output data-for="rain"></output></label>
+        <label class="chk"><input type="checkbox" name="storm"><span data-i="f_storm"></span></label>
+        <div class="fuzzy" id="fuzzy"></div>
+      </fieldset>
+      <fieldset><legend data-i="g_group"></legend>
+        <label><span data-i="f_exp"></span><select name="exp"><option value="novice" data-i="o_novice"></option><option value="mid" data-i="o_mid" selected></option><option value="expert" data-i="o_expert"></option></select></label>
+        <label><span data-i="f_group"></span><input type="number" name="group" min="1" max="60" value="6"></label>
+        <label class="chk"><input type="checkbox" name="children"><span data-i="f_children"></span></label>
+        <label class="chk"><input type="checkbox" name="guide"><span data-i="f_guide"></span></label>
+        <label class="chk"><input type="checkbox" name="vaccinated" checked><span data-i="f_vacc"></span></label>
+      </fieldset>
+      <fieldset><legend data-i="g_equip"></legend>
+        <label class="chk"><input type="checkbox" name="first_aid" checked><span data-i="f_aid"></span></label>
+        <label class="chk"><input type="checkbox" name="comm"><span data-i="f_comm"></span></label>
+        <label class="chk wateronly"><input type="checkbox" name="jackets" checked><span data-i="f_jackets"></span></label>
+        <label class="chk"><input type="checkbox" name="gps" checked><span data-i="f_gps"></span></label>
+      </fieldset>
+    </form>
+    <div class="actions"><button id="run" class="primary" data-i="run"></button></div>
+  </section>
+
+  <section id="result" class="panel"></section>
+  <section id="explain" class="panel"></section>
+  <section id="backward" class="panel">
+    <div class="row"><label><span data-i="goal"></span> <select id="goal"></select></label><button id="prove" class="primary" data-i="prove"></button></div>
+    <p class="hint" data-i="bw_hint"></p>
+    <div id="tree"></div>
+  </section>
+  <section id="kb" class="panel">
+    <div class="row"><label><span data-i="filter"></span> <select id="kbcat"></select></label><span id="kbcount" class="hint"></span></div>
+    <div id="kbtable"></div>
+  </section>
+  <section id="check" class="panel"></section>
+</main>
+<footer data-i="footer"></footer>
+<script src="kb.js"></script>
+<script src="engine.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
